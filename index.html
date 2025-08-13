@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sol Breath</title>
+<style>
+  :root{
+    --orb:#ff4fa3;          /* default orb color (SO(U)L pink) */
+    --bg1:#0b0b12;          /* background gradient colors */
+    --bg2:#1a0f2a;
+    --cycle:10s;            /* inhale+hold+exhale total */
+  }
+  html,body{height:100%;margin:0;background:radial-gradient(1200px 800px at 50% 10%,var(--bg2),var(--bg1));font-family:system-ui,-apple-system,Inter,Segoe UI,Roboto,sans-serif;color:#fff;overflow:hidden}
+  .wrap{height:100%;display:grid;place-items:center}
+  .orb{
+    width:min(60vh,60vw);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff8 0 20%,transparent 21%),
+               radial-gradient(closest-side at 50% 60%, var(--orb), #0000);
+    box-shadow:0 0 70px 15px color-mix(in oklab,var(--orb),#000 30%);
+    animation: breathe var(--cycle) ease-in-out infinite;
+    filter: blur(0.2px);
+  }
+  @keyframes breathe{
+    0%   { transform:scale(0.88) }
+    30%  { transform:scale(1.03) }   /* inhale */
+    45%  { transform:scale(1.05) }   /* hold */
+    100% { transform:scale(0.88) }   /* exhale */
+  }
+  .ui{position:fixed;inset:auto 0 28px 0;display:flex;justify-content:center;gap:14px;align-items:center;flex-wrap:wrap;padding:0 12px}
+  .card{background:#ffffff10;border:1px solid #ffffff1a;border-radius:12px;padding:10px 14px;backdrop-filter:blur(8px);display:flex;gap:12px;align-items:center}
+  .label{opacity:.8;font-size:14px}
+  button,select,input{
+    appearance:none;border:1px solid #ffffff2a;background:#ffffff12;color:#fff;
+    padding:8px 12px;border-radius:10px;font-size:14px;outline:none
+  }
+  button:hover{background:#ffffff1f}
+  .title{position:fixed;top:18px;left:0;right:0;text-align:center;font-weight:600;letter-spacing:.4px;opacity:.9}
+  .hint{position:fixed;top:52px;left:0;right:0;text-align:center;opacity:.6;font-size:13px}
+</style>
+</head>
+<body>
+  <div class="title" id="title">Breathe with Sol</div>
+  <div class="hint" id="hint">Inhale • Hold • Exhale</div>
+  <div class="wrap"><div class="orb" id="orb"></div></div>
+  <div class="ui">
+    <div class="card"><span class="label">Cycle</span>
+      <select id="speed">
+        <option value="8">8s (energize)</option>
+        <option value="10" selected>10s (balanced)</option>
+        <option value="12">12s (calm)</option>
+      </select>
+    </div>
+    <div class="card"><span class="label">Color</span>
+      <input id="color" type="color" value="#ff4fa3">
+    </div>
+    <button id="start">Start</button>
+    <button id="pause">Pause</button>
+  </div>
+<script>
+  // URL params let Glide customize it: ?title=Reset%20with%20Sol&cycle=12&color=%23f06
+  const qp = new URLSearchParams(location.search);
+  const setVar = (k,v)=>document.documentElement.style.setProperty(k,v);
+
+  const title = qp.get('title') || 'Breathe with Sol';
+  const cycle = parseInt(qp.get('cycle')||10,10);
+  const color = qp.get('color') || '#ff4fa3';
+  document.getElementById('title').textContent = title;
+  document.getElementById('color').value = color;
+  setVar('--orb', color);
+  setVar('--cycle', cycle+'s');
+
+  // controls
+  const orb = document.getElementById('orb');
+  const speed = document.getElementById('speed');
+  speed.value = String(cycle);
+  speed.addEventListener('change', e=> setVar('--cycle', e.target.value+'s'));
+  document.getElementById('color').addEventListener('input', e=> setVar('--orb', e.target.value));
+  document.getElementById('start').onclick = ()=> orb.style.animationPlayState = 'running';
+  document.getElementById('pause').onclick = ()=> orb.style.animationPlayState = 'paused';
+</script>
+</body>
+</html>
